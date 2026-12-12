@@ -199,6 +199,6 @@ export const verifyEmail = (email: string, code: string) => postAuth("verify", {
 export const resendCode = (email: string) => postAuth<{ ok: boolean }>("resend", { email });
 export const forgotPassword = (email: string) => postAuth<{ ok: boolean }>("forgot", { email });
 export const resetPassword = (email: string, code: string, password: string) => postAuth("reset", { email, code, password });
-export async function logOut(): Promise<void> {
-  await fetch(`${API_BASE}/auth/logout`, { method: "POST" }).catch(() => undefined);
+export async function logOut(everywhere = false): Promise<void> {
+  await fetch(`${API_BASE}/auth/${everywhere ? "logout-all" : "logout"}`, { method: "POST", headers: { "Content-Type": "application/json" }, body: "{}" }).catch(() => undefined);
 }

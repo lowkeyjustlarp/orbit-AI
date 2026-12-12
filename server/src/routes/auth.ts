@@ -3,7 +3,11 @@ import { z } from "zod";
 import { config } from "../config.js";
 import {
   EMAIL_PATTERN,
+  bumpSessionVersion,
   checkAccessCode,
+  clearLoginFailures,
+  lockMinutes,
+  recordLoginFailure,
   checkSignupCode,
   clearSessionCookie,
   createUser,
@@ -11,6 +15,7 @@ import {
   isVerified,
   issueCode,
   markVerified,
+  passwordProblem,
   setPassword,
   setSessionCookie,
   useCode,
@@ -67,9 +72,16 @@ authRouter.post("/auth/unlock", (req, res) => {
 authRouter.post("/auth/login", (req, res) => {
   if (config.auth.mode !== "accounts") return void res.status(400).json(badRequest);
   const parsed = loginSchema.safeParse(req.body);
-  const user = parsed.success ? verifyUser(parsed.data.username, parsed.data.password) : null;
+  if (!parsed.success) return void res.status(400).json(badRequest);
+  const locked = lockMinutes(parsed.data.username);
+  if (locked) return void fail(res, 429, "LOCKED", `Too many wrong passwords for this account. Try again in ${locked} min.`);
+  const user = verifyUser(parsed.data.username, parsed.data.password);
   // Same message for a wrong name or password, so accounts can't be discovered.
-  if (!user) return void fail(res, 401, "WRONG_LOGIN", "Wrong email/username or password.");
+  if (!user) {
+    recordLoginFailure(parsed.data.username);
+    return void fail(res, 401, "WRONG_LOGIN", "Wrong email/username or password.");
+  }
+  clearLoginFailures(parsed.data.username);
   if (!isVerified(user)) {
     // Right password but the email isn't confirmed yet: send a fresh code.
     if (verifyEmails()) void sendCodeEmail(user, issueCode(user, "verify"), "verify");
@@ -138,13 +150,23 @@ authRouter.post("/auth/reset", (req, res) => {
   const parsed = resetSchema.safeParse(req.body);
   if (!parsed.success) return void res.status(400).json(badRequest);
   const email = parsed.data.email.toLowerCase();
-  if (parsed.data.password.length < 8) return void fail(res, 400, "BAD_REQUEST", "Password must be at least 8 characters.");
+  // Check the new password before using up the code.
+  const weak = passwordProblem(parsed.data.password, email);
+  if (weak) return void fail(res, 400, "BAD_REQUEST", weak);
   if (!findUser(email) || !useCode(email, "reset", parsed.data.code)) return void fail(res, 401, "WRONG_CODE", "That code isn't right or has expired.");
   const result = setPassword(email, parsed.data.password);
   if (!result.ok) return void fail(res, 400, "BAD_REQUEST", result.message);
   markVerified(email); // getting the code proves they own the inbox
   setSessionCookie(res, email);
   res.json({ user: email });
+});
+
+/** POST /api/auth/logout-all - signs this account out on every device */
+authRouter.post("/auth/logout-all", (req, res) => {
+  if (config.auth.mode !== "accounts" || !req.session) return void fail(res, 401, "AUTH_REQUIRED", "Please log in first.");
+  bumpSessionVersion(req.session.user);
+  clearSessionCookie(res);
+  res.json({ ok: true });
 });
 
 /** POST /api/auth/logout */

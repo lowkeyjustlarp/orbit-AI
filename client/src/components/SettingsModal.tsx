@@ -49,7 +49,7 @@ interface Props {
   onOpenCharacters?: () => void;
   /** Login info when the server has an access code or accounts */
   account?: { mode: "code" | "accounts"; user: string | null; usage: { chat: { used: number; limit: number }; image: { used: number; limit: number } } } | null;
-  onLogOut?: () => void;
+  onLogOut?: (everywhere?: boolean) => void;
 }
 
 const TABS: { id: Tab; label: string; icon: typeof Cpu }[] = [
@@ -615,9 +615,21 @@ export function SettingsModal({ open, onClose, settings, onChange, serverConfig,
                       </p>
                     </div>
                     {onLogOut && (
-                      <button type="button" onClick={onLogOut} className="rounded-lg border border-line px-3 py-1.5 text-sm text-muted hover:text-fg">
-                        Log out
-                      </button>
+                      <div className="flex shrink-0 flex-col gap-1.5">
+                        <button type="button" onClick={() => onLogOut()} className="rounded-lg border border-line px-3 py-1.5 text-sm text-muted hover:text-fg">
+                          Log out
+                        </button>
+                        {account.mode === "accounts" && (
+                          <button
+                            type="button"
+                            onClick={() => onLogOut(true)}
+                            title="Signs this account out on every phone and computer"
+                            className="rounded-lg px-3 py-1 text-xs text-danger hover:underline"
+                          >
+                            Log out everywhere
+                          </button>
+                        )}
+                      </div>
                     )}
                   </div>
                 )}

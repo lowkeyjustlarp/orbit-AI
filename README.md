@@ -444,6 +444,17 @@ How it works:
 - Some free hosts wipe files when they restart. Accounts made there can disappear, so use a host with a persistent disk, or the access-code mode, which stores nothing.
 - Chats are still saved only in each person's browser, not on the server.
 
+## Security hardening
+
+See [SECURITY.md](SECURITY.md) for the full list. Highlights:
+
+- Strict **Content Security Policy** and security headers in production (`NODE_ENV=production` or `SERVE_CLIENT=true`)
+- **CSRF protection**: API calls must be JSON from the app's own address
+- Per-account **lockout** after 8 wrong passwords, common passwords refused
+- **Log out everywhere** (Settings → Data); changing the password also signs out other devices
+- In production the server **refuses to start** with login turned on but no `SESSION_SECRET`
+- CI checks dependencies with `npm audit` and makes sure no `.env` is committed; Dependabot keeps packages updated
+
 ## Security and privacy notes
 
 - The API key is read only by the server, from an environment variable, and never sent to the browser.

@@ -235,9 +235,9 @@ export default function App() {
     const reset = new Date(new Date(auth!.usage.resetsAt).getTime() + 1000).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" });
     return left === 0 ? `Daily message limit reached. It resets at ${reset}.` : `${left} of ${c.limit} messages left today`;
   })();
-  const signOut = async () => {
-    await logOut();
-    notify("Logged out");
+  const signOut = async (everywhere = false) => {
+    await logOut(everywhere);
+    notify(everywhere ? "Logged out on every device" : "Logged out");
     refreshAuth();
   };
 
@@ -709,7 +709,7 @@ export default function App() {
         onImport={store.importConversations}
         initialTab={settingsTab}
         account={auth && auth.mode !== "off" ? { mode: auth.mode, user: auth.user, usage: auth.usage } : null}
-        onLogOut={signOut}
+        onLogOut={(everywhere) => void signOut(everywhere)}
         onOpenCharacters={() => {
           setSettingsOpen(false);
           openCharacters();

@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { Download, RotateCw, X } from "lucide-react";
 import { buildPreviewDocument, type PreviewRequest } from "../lib/codeRunner";
 import { IconButton } from "./ui/IconButton";
@@ -11,14 +11,17 @@ interface LogLine {
 }
 
 /**
- * Side panel that runs HTML/CSS/JS from a reply. The iframe is sandboxed with
- * only "allow-scripts": no same-origin access, so the code can't read your chats,
- * cookies or storage, open popups, or navigate this page.
+ * Side panel that runs HTML/CSS/JS from a reply. The code runs inside /sandbox.html
+ * in an iframe sandboxed with only "allow-scripts": no same-origin access, so it can't
+ * read your chats, cookies or storage, open popups, or navigate this page. The app
+ * page itself keeps a strict Content Security Policy.
  */
 export function CodePreview() {
   const [req, setReq] = useState<PreviewRequest | null>(null);
   const [run, setRun] = useState(0);
   const [logs, setLogs] = useState<LogLine[]>([]);
+  const frameRef = useRef<HTMLIFrameElement>(null);
+  const docRef = useRef("");
 
   useEffect(() => {
     const onPreview = (e: Event) => {
@@ -27,7 +30,13 @@ export function CodePreview() {
       setRun((r) => r + 1);
     };
     const onMessage = (e: MessageEvent) => {
-      const data = e.data as { nxPreview?: boolean; type?: string; text?: string };
+      // Only listen to our own preview frame.
+      if (!frameRef.current || e.source !== frameRef.current.contentWindow) return;
+      const data = e.data as { nxPreview?: boolean; nxSandboxReady?: boolean; type?: string; text?: string };
+      if (data?.nxSandboxReady) {
+        frameRef.current.contentWindow?.postMessage({ nxRender: docRef.current }, "*");
+        return;
+      }
       if (data?.nxPreview && typeof data.text === "string") setLogs((l) => [...l.slice(-199), { type: data.type ?? "log", text: data.text!.slice(0, 2000) }]);
     };
     window.addEventListener("nx-preview", onPreview);
@@ -39,6 +48,7 @@ export function CodePreview() {
   }, []);
 
   const doc = useMemo(() => (req ? buildPreviewDocument(req) : ""), [req]);
+  docRef.current = doc;
   if (!req) return null;
 
   const download = () => {
@@ -66,7 +76,7 @@ export function CodePreview() {
           <X className="size-4" />
         </IconButton>
       </div>
-      <iframe key={run} title="Code preview" sandbox="allow-scripts" srcDoc={doc} className="min-h-0 flex-1 bg-white" />
+      <iframe ref={frameRef} key={run} title="Code preview" sandbox="allow-scripts allow-modals" src="/sandbox.html" className="min-h-0 flex-1 bg-white" />
       <div className="h-36 shrink-0 overflow-y-auto border-t border-line bg-[var(--nx-code-bg)] px-3 py-2 font-mono text-xs text-[var(--nx-code-fg)]" data-testid="preview-console">
         <p className="mb-1 opacity-50">Console</p>
         {logs.length === 0 ? (

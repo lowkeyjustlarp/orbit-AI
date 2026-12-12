@@ -1,0 +1,21 @@
+<!doctype html>
+<!--
+  Code preview sandbox for Orbit AI.
+  This page is loaded in an <iframe sandbox="allow-scripts">, so it runs with no
+  access to the app, its storage or cookies. The app sends the code to show with
+  postMessage, and this page swaps itself for that code.
+-->
+<html>
+  <head><meta charset="utf-8" /><title>Preview</title></head>
+  <body>
+    <script>
+      window.addEventListener("message", function (event) {
+        if (event.source !== window.parent || !event.data || typeof event.data.nxRender !== "string") return;
+        document.open();
+        document.write(event.data.nxRender);
+        document.close();
+      });
+      window.parent.postMessage({ nxSandboxReady: true }, "*");
+    </script>
+  </body>
+</html>

@@ -35,7 +35,7 @@ export function ShareCard({ message, question, onDone }: Props) {
         if (cancelled) return;
         const a = document.createElement("a");
         a.href = url;
-        a.download = `nexus-${info.helper.toLowerCase().replace(/[^a-z0-9]+/g, "-")}-${new Date().toISOString().slice(0, 10)}.png`;
+        a.download = `orbit-${info.helper.toLowerCase().replace(/[^a-z0-9]+/g, "-")}-${new Date().toISOString().slice(0, 10)}.png`;
         a.click();
         onDone(true);
       } catch {

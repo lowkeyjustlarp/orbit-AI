@@ -9,12 +9,15 @@ import { config } from "../config.js";
 //   scripts can't read it, and SameSite=Lax, so other sites can't use it.
 // - Passwords are stored only as scrypt hashes in data/users.json (never in plain text).
 
-export const SESSION_COOKIE = "nexus_session";
+/** "__Host-" cookies can only be set over HTTPS for this exact site (no subdomains). */
+export const SESSION_COOKIE = config.isProduction || config.trustProxy ? "__Host-orbit_session" : "orbit_session";
 
 export interface Session {
   /** "guest" (access code) or the account's username */
   user: string;
   exp: number;
+  /** Session version: changing the password or "log out everywhere" bumps it */
+  v?: number;
 }
 
 declare module "express-serve-static-core" {
@@ -30,7 +33,8 @@ function sign(data: string): string {
 }
 
 export function createSessionToken(user: string): string {
-  const payload = Buffer.from(JSON.stringify({ user, exp: Date.now() + config.auth.sessionDays * 86_400_000 })).toString("base64url");
+  const v = user === "guest" ? 0 : (findUser(user)?.sessionVersion ?? 0);
+  const payload = Buffer.from(JSON.stringify({ user, exp: Date.now() + config.auth.sessionDays * 86_400_000, v })).toString("base64url");
   return `${payload}.${sign(payload)}`;
 }
 
@@ -45,7 +49,12 @@ export function readSessionToken(token: string | undefined): Session | null {
     const session = JSON.parse(Buffer.from(payload, "base64url").toString("utf8")) as Session;
     if (typeof session.user !== "string" || typeof session.exp !== "number" || session.exp < Date.now()) return null;
     // An account that was removed can't keep using an old cookie.
-    if (config.auth.mode === "accounts" && (!findUser(session.user) || !isVerified(session.user))) return null;
+    if (config.auth.mode === "accounts") {
+      const user = findUser(session.user);
+      if (!user || !isVerified(session.user)) return null;
+      // Logged out everywhere, or the password changed since this cookie was made.
+      if ((session.v ?? 0) !== (user.sessionVersion ?? 0)) return null;
+    }
     if (config.auth.mode === "code" && session.user !== "guest") return null;
     return session;
   } catch {
@@ -119,6 +128,8 @@ interface StoredUser {
   createdAt: string;
   /** Accounts made with an email: false until the emailed code is entered */
   verified?: boolean;
+  /** Bumped to sign out every device */
+  sessionVersion?: number;
 }
 
 interface UsersFile {
@@ -167,10 +178,62 @@ export function listUsers(): string[] {
 
 export const EMAIL_PATTERN = /^[^\s@]{1,64}@[^\s@]{1,190}\.[a-z]{2,24}$/i;
 
-function passwordProblem(password: string): string | null {
+/** The most common passwords, which attackers always try first. */
+const COMMON_PASSWORDS = new Set([
+  "12345678", "123456789", "1234567890", "password", "password1", "password123", "qwerty123", "qwertyuiop", "11111111",
+  "00000000", "87654321", "iloveyou", "abcd1234", "abc12345", "welcome1", "admin123", "letmein1", "sunshine", "football",
+  "baseball", "superman", "princess", "trustno1", "passw0rd", "1q2w3e4r", "zaq12wsx", "asdfghjk", "qwerty12", "monkey123",
+  "dragon12", "master12", "computer", "whatever", "starwars", "internet", "michael1", "jennifer", "12341234", "11223344",
+  "orbitai1", "orbit123", "nexusai1", "gemini123", "chatgpt1", "katasandi", "rahasia1", "bismillah", "indonesia",
+]);
+
+export function passwordProblem(password: string, name = ""): string | null {
   if (password.length < 8) return "Password must be at least 8 characters.";
   if (password.length > 200) return "Password is too long.";
+  const lower = password.toLowerCase();
+  if (COMMON_PASSWORDS.has(lower) || /^(.)\1+$/.test(password)) return "That password is too easy to guess. Try a longer, less common one.";
+  const handle = name.toLowerCase().split("@")[0];
+  if (handle.length >= 3 && lower.includes(handle)) return "Your password shouldn't contain your name or email.";
   return null;
+}
+
+// ---------- Too many wrong passwords: lock that account for a while ----------
+
+const failures = new Map<string, { count: number; first: number; lockedUntil: number }>();
+const FAIL_WINDOW = 15 * 60_000;
+const MAX_FAILS = 8;
+
+/** Minutes left on a lock, or 0. Works the same for names that don't exist (no hints). */
+export function lockMinutes(username: string): number {
+  const f = failures.get(username.trim().toLowerCase());
+  if (!f || f.lockedUntil < Date.now()) return 0;
+  return Math.ceil((f.lockedUntil - Date.now()) / 60_000);
+}
+
+export function recordLoginFailure(username: string) {
+  const name = username.trim().toLowerCase();
+  const now = Date.now();
+  const f = failures.get(name);
+  if (!f || now - f.first > FAIL_WINDOW) failures.set(name, { count: 1, first: now, lockedUntil: 0 });
+  else {
+    f.count++;
+    if (f.count >= MAX_FAILS) f.lockedUntil = now + FAIL_WINDOW;
+  }
+  // Keep memory small.
+  if (failures.size > 5000) for (const [k, v] of failures) if (now - v.first > FAIL_WINDOW) failures.delete(k);
+}
+
+export function clearLoginFailures(username: string) {
+  failures.delete(username.trim().toLowerCase());
+}
+
+/** Signs this account out on every device (old cookies stop working). */
+export function bumpSessionVersion(username: string) {
+  const name = username.trim().toLowerCase();
+  const data = loadUsers();
+  const existing = data.users[name];
+  if (!existing) return;
+  saveUsers({ users: { ...data.users, [name]: { ...existing, sessionVersion: (existing.sessionVersion ?? 0) + 1 } } });
 }
 
 /** Accounts are named by a username (made by the owner) or an email address (sign-up). */
@@ -179,7 +242,7 @@ export function createUser(username: string, password: string, options: { verifi
   const isEmail = name.includes("@");
   if (isEmail ? !EMAIL_PATTERN.test(name) : !USERNAME_PATTERN.test(name))
     return { ok: false, message: isEmail ? "That email address doesn't look right." : "Username: 3 to 24 letters, numbers, dots, dashes or underscores." };
-  const problem = passwordProblem(password);
+  const problem = passwordProblem(password, name);
   if (problem) return { ok: false, message: problem };
   const data = loadUsers();
   const existing = data.users[name];
@@ -197,10 +260,11 @@ export function setPassword(username: string, password: string): { ok: true } | 
   const data = loadUsers();
   const existing = data.users[name];
   if (!existing) return { ok: false, message: "No account with that email." };
-  const problem = passwordProblem(password);
+  const problem = passwordProblem(password, name);
   if (problem) return { ok: false, message: problem };
   const salt = randomBytes(16).toString("hex");
-  saveUsers({ users: { ...data.users, [name]: { ...existing, salt, hash: hashPassword(password, salt) } } });
+  // A new password signs out every other device.
+  saveUsers({ users: { ...data.users, [name]: { ...existing, salt, hash: hashPassword(password, salt), sessionVersion: (existing.sessionVersion ?? 0) + 1 } } });
   return { ok: true };
 }
 

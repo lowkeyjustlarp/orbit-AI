@@ -12,6 +12,7 @@ import { imageRouter } from "./routes/image.js";
 import { authRouter } from "./routes/auth.js";
 import { loadSession, requireAuth } from "./lib/auth.js";
 import { dailyLimit } from "./lib/quota.js";
+import { csrfGuard, securityHeaders } from "./lib/security.js";
 
 const app = express();
 app.disable("x-powered-by");
@@ -25,13 +26,9 @@ app.use(cors({ origin: config.clientOrigin, methods: ["GET", "POST"], credential
 app.use("/api/chat", express.json({ limit: "26mb" }));
 app.use(express.json({ limit: "1mb" }));
 
-// Basic security headers.
-app.use((_req, res, next) => {
-  res.setHeader("X-Content-Type-Options", "nosniff");
-  res.setHeader("Referrer-Policy", "no-referrer");
-  res.setHeader("X-Frame-Options", "DENY");
-  next();
-});
+// Security headers (CSP, HSTS, no framing) and cross-site request protection.
+app.use(securityHeaders);
+app.use("/api", csrfGuard);
 
 const chatLimiter = rateLimit({
   windowMs: 60_000,
@@ -119,12 +116,22 @@ app.use((err: unknown, _req: Request, res: Response, _next: NextFunction) => {
   res.status(500).json({ error: { code: "INTERNAL_ERROR", message: "Internal server error." } });
 });
 
+// Refuse unsafe setups in production instead of quietly running them.
+if (config.isProduction && config.auth.mode !== "off" && config.auth.sessionSecretIsRandom) {
+  console.error("[orbit] SESSION_SECRET must be set in production (a long random value). Refusing to start.");
+  process.exit(1);
+}
+
 app.listen(config.port, () => {
   console.log(`\n  Orbit AI server running at http://localhost:${config.port}`);
   console.log(`  Default model: ${config.defaultModel}`);
   console.log(`  Allowed CORS origin: ${config.clientOrigin}`);
   console.log(`  Protection: ${config.auth.mode === "off" ? "off (anyone can chat)" : config.auth.mode === "code" ? "access code" : "accounts"}`);
   if (config.auth.mode === "code" && !config.auth.accessCode) console.warn("  WARNING: AUTH_MODE=code but ACCESS_CODE is empty. Nobody can unlock the app.");
+  if (!config.auth.sessionSecretIsRandom && config.auth.sessionSecret.length < 32)
+    console.warn("  WARNING: SESSION_SECRET is short. Use at least 32 random characters.");
+  if (config.auth.mode === "off" && (config.isProduction || config.serveClient))
+    console.warn("  WARNING: AUTH_MODE=off. Anyone who can open this site can use your Gemini key. Set AUTH_MODE=code or accounts.");
   if (config.auth.mode !== "off" && config.auth.sessionSecretIsRandom)
     console.warn("  NOTE: SESSION_SECRET is not set, so everyone is logged out when the server restarts.");
   if (config.auth.mode === "accounts")

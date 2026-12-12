@@ -38,3 +38,17 @@ describe("email codes", () => {
     expect(useCode("e@f.com", "verify", code)).toBe(false);
   });
 });
+
+import { passwordProblem } from "../src/lib/auth.js";
+
+describe("password rules", () => {
+  it("refuses short, common or name-based passwords", () => {
+    expect(passwordProblem("short")).not.toBeNull();
+    expect(passwordProblem("password123")).not.toBeNull();
+    expect(passwordProblem("aaaaaaaaaa")).not.toBeNull();
+    expect(passwordProblem("ave-rocks-2026", "ave@example.com")).not.toBeNull();
+  });
+  it("accepts a decent password", () => {
+    expect(passwordProblem("purple-otter-skates-7", "carol@example.com")).toBeNull();
+  });
+});

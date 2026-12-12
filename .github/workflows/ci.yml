@@ -7,6 +7,10 @@ on:
   push:
   pull_request:
 
+# The workflow only needs to read the code.
+permissions:
+  contents: read
+
 jobs:
   test:
     runs-on: ubuntu-latest
@@ -20,6 +24,17 @@ jobs:
         run: |
           npm ci --prefix server
           npm ci --prefix client
+
+      - name: Check dependencies for known vulnerabilities
+        run: |
+          npm --prefix server audit --omit=dev --audit-level=high
+          npm --prefix client audit --omit=dev --audit-level=high
+
+      - name: Make sure no secrets are committed
+        run: |
+          if git ls-files | grep -E '(^|/)\.env$|(^|/)data/users\.json$'; then
+            echo "A secret file is committed. Remove it and rotate the keys inside."; exit 1
+          fi
 
       - name: Typecheck and unit tests
         run: |
