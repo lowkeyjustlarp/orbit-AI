@@ -40,6 +40,11 @@ function readNonNegative(name: string, fallback: number): number {
 const accessCode = (process.env.ACCESS_CODE ?? "").trim();
 const rawAuthMode = (process.env.AUTH_MODE ?? "").trim().toLowerCase();
 /** off = anyone can chat, code = one shared access code, accounts = username + password */
+if (rawAuthMode && !["off", "code", "accounts"].includes(rawAuthMode)) {
+  // Fail closed: a typo must never silently turn protection off.
+  console.error(`[orbit] AUTH_MODE="${rawAuthMode}" is not valid. Use off, code or accounts. Refusing to start.`);
+  process.exit(1);
+}
 const authMode: "off" | "code" | "accounts" =
   rawAuthMode === "accounts" ? "accounts" : rawAuthMode === "code" || (!rawAuthMode && accessCode) ? "code" : "off";
 const sessionSecretFromEnv = (process.env.SESSION_SECRET ?? "").trim();
