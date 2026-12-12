@@ -337,6 +337,16 @@ On a host such as Render, Railway or Fly.io:
 - Start command: `cd server && npm start`
 - Add these **environment variables in the host's dashboard**, never in the code: `GEMINI_API_KEY`, `GEMINI_MODEL`, `GEMINI_ALLOWED_MODELS`, `SERVE_CLIENT=true`, `NODE_ENV=production`, `TRUST_PROXY=true`, and `CLIENT_ORIGIN=https://your-app-url`.
 
+**Option V: Vercel (free Hobby plan, personal use).** `server/vercel.json` is already set up:
+the React app is copied into `server/public` (served by Vercel's CDN) and the Express API runs as one Vercel Function.
+1. On vercel.com: **Add New → Project**, import the GitHub repo.
+2. Set **Root Directory** to `server`. Leave the build settings as they are (they come from `vercel.json`).
+3. Under **Environment Variables** add: `GEMINI_API_KEY`, `AUTH_MODE=code`, `ACCESS_CODE`, `SESSION_SECRET` (64 random characters), `TRUST_PROXY=true`, `NODE_ENV=production`, and your `DAILY_*` limits.
+4. Deploy. Every `git push` deploys again.
+
+Limits on Vercel: only `/tmp` is writable and it is temporary, so use `AUTH_MODE=code` (sign-up accounts would disappear),
+and the daily counters and rate limits are kept per running copy of the function, so they are approximate.
+
 **Option B: separate frontend and backend.** Host `client/dist` on a static host and the server elsewhere. You'll need to point `/api` at the server, for example with a rewrite rule on the static host, and set `CLIENT_ORIGIN` to the frontend's URL.
 
 **Before making it public:**

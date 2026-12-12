@@ -7,6 +7,9 @@ try {
   // No .env file: fall back to real environment variables (normal in production).
 }
 
+// On Vercel only /tmp is writable (and it is temporary).
+const dataDir = process.env.VERCEL ? "/tmp/orbit-data" : "data";
+
 function readInt(name: string, fallback: number): number {
   const raw = process.env[name];
   const value = raw ? Number.parseInt(raw, 10) : NaN;
@@ -74,7 +77,7 @@ export const config = {
     sessionSecret: sessionSecretFromEnv || randomBytes(32).toString("hex"),
     sessionSecretIsRandom: !sessionSecretFromEnv,
     sessionDays: readInt("SESSION_DAYS", 30),
-    usersFile: (process.env.USERS_FILE ?? "data/users.json").trim(),
+    usersFile: (process.env.USERS_FILE ?? `${dataDir}/users.json`).trim(),
     /** Only these email domains may sign up, e.g. "gmail.com,school.sch.id" (empty = any) */
     allowedEmailDomains: (process.env.ALLOWED_EMAIL_DOMAINS ?? "")
       .split(",")
@@ -103,7 +106,7 @@ export const config = {
     /** All users together: protects your budget even if many people use the app */
     chatTotal: readNonNegative("DAILY_TOTAL_LIMIT", 0),
     imageTotal: readNonNegative("DAILY_TOTAL_IMAGE_LIMIT", 0),
-    quotaFile: (process.env.QUOTA_FILE ?? "data/quota.json").trim(),
+    quotaFile: (process.env.QUOTA_FILE ?? `${dataDir}/quota.json`).trim(),
   },
 
   /** Request limits. The client mirrors these values (see GET /api/config). */
