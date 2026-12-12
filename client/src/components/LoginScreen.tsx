@@ -1,11 +1,12 @@
 import { useState } from "react";
-import { ArrowLeft, KeyRound, Loader2, LogIn, MailCheck, UserPlus } from "lucide-react";
+import { ArrowLeft, Check, Copy, KeyRound, Loader2, LogIn, MailCheck, MessageCircle, UserPlus } from "lucide-react";
 import { ChatError, forgotPassword, logIn, resendCode, resetPassword, signUp, unlockWithCode, verifyEmail, type AuthInfo } from "../lib/api";
 import type { PersonalityId } from "../types";
 import { getPersonality } from "../lib/appearance";
 import { Logo } from "./Logo";
 import { Mascot, type MascotMood } from "./Mascot";
 import { cn } from "../lib/utils";
+import { ACCESS_CONTACT } from "../lib/contact";
 
 interface Props {
   auth: AuthInfo;
@@ -28,6 +29,17 @@ export function LoginScreen({ auth, personality, onDone }: Props) {
   const [info, setInfo] = useState<string | null>(null);
   const [mood, setMood] = useState<MascotMood>(null);
   const [hops, setHops] = useState(0);
+  const [copied, setCopied] = useState(false);
+
+  const copyHandle = async () => {
+    try {
+      await navigator.clipboard.writeText(ACCESS_CONTACT.handle);
+      setCopied(true);
+      setTimeout(() => setCopied(false), 1800);
+    } catch {
+      setCopied(false);
+    }
+  };
 
   const go = (next: Step) => {
     setStep(next);
@@ -196,6 +208,26 @@ export function LoginScreen({ auth, personality, onDone }: Props) {
               {buttonLabel}
             </button>
           </form>
+
+          {auth.mode === "code" && ACCESS_CONTACT.handle && (
+            <div className="mt-3 flex items-center justify-between gap-2 rounded-xl border border-line bg-surface-2/50 px-3 py-2 text-xs" data-testid="access-hint">
+              <span className="flex min-w-0 items-center gap-2 text-muted">
+                <MessageCircle className="size-3.5 shrink-0 text-accent" aria-hidden="true" />
+                <span className="truncate">
+                  No code? DM me on {ACCESS_CONTACT.platform}: <span className="font-mono text-fg">{ACCESS_CONTACT.handle}</span>
+                </span>
+              </span>
+              <button
+                type="button"
+                onClick={copyHandle}
+                aria-label={`Copy ${ACCESS_CONTACT.platform} username`}
+                className="flex shrink-0 items-center gap-1 rounded-lg px-2 py-1 text-muted transition hover:bg-surface hover:text-accent"
+              >
+                {copied ? <Check className="size-3.5" /> : <Copy className="size-3.5" />}
+                {copied ? "Copied" : "Copy"}
+              </button>
+            </div>
+          )}
 
           {auth.mode === "accounts" && (
             <div className="mt-3 flex items-center justify-between text-xs">
