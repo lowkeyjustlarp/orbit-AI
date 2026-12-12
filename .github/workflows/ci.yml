@@ -1,0 +1,41 @@
+# Checks every push and pull request: typecheck, unit tests, build, and end-to-end tests
+# against a fake Gemini (no API key needed). If this project lives inside a bigger repo,
+# move this file to that repo's .github/workflows/ and add `working-directory` paths.
+name: CI
+
+on:
+  push:
+  pull_request:
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - name: Install
+        run: |
+          npm ci --prefix server
+          npm ci --prefix client
+
+      - name: Typecheck and unit tests
+        run: |
+          npm --prefix server run typecheck
+          npm --prefix server test
+          npm --prefix client test
+
+      - name: Build
+        run: |
+          npm --prefix server run build
+          npm --prefix client run build
+
+      - name: End-to-end tests
+        working-directory: client
+        run: |
+          npx playwright install --with-deps chromium
+          npx playwright test
+        env:
+          CI: "true"

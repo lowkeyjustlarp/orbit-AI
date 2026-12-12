@@ -1,0 +1,928 @@
+@import "tailwindcss";
+
+/* ------------------------------------------------------------------
+   Theme tokens. Tailwind utilities like bg-surface or text-accent read
+   these CSS variables, so switching data-theme / data-accent on <html>
+   re-themes the whole app.
+   ------------------------------------------------------------------ */
+@theme inline {
+  --color-bg: var(--nx-bg);
+  --color-surface: var(--nx-surface);
+  --color-surface-2: var(--nx-surface-2);
+  --color-line: var(--nx-line);
+  --color-fg: var(--nx-fg);
+  --color-muted: var(--nx-muted);
+  --color-subtle: var(--nx-subtle);
+  --color-accent: var(--nx-accent);
+  --color-accent-2: var(--nx-accent-2);
+  --color-on-accent: var(--nx-on-accent);
+  --color-danger: var(--nx-danger);
+  --color-warn: var(--nx-warn);
+
+  --font-sans: var(--nx-font);
+  --font-mono: var(--nx-font-mono);
+  --font-display: var(--nx-font-display);
+
+  /* Corner roundness scales per theme (Arcade = square, Sakura = extra round). */
+  --radius-sm: calc(0.25rem * var(--nx-radius));
+  --radius-md: calc(0.375rem * var(--nx-radius));
+  --radius-lg: calc(0.5rem * var(--nx-radius));
+  --radius-xl: calc(0.75rem * var(--nx-radius));
+  --radius-2xl: calc(1rem * var(--nx-radius));
+
+  --animate-fade-up: fade-up 0.25s ease-out both;
+  --animate-fade-in: fade-in 0.2s ease-out both;
+  --animate-pulse-dot: pulse-dot 1.2s ease-in-out infinite;
+}
+
+/* ------------------------------------------------------------------
+   THEMES
+   Each theme sets colors, fonts, roundness and its own default accent.
+   Add a theme: copy a block, change the values, then register it in
+   client/src/lib/appearance.ts and client/src/types.ts (ThemeId).
+   ------------------------------------------------------------------ */
+:root {
+  --nx-mono-stack: "JetBrains Mono Variable", "Cascadia Code", Consolas, ui-monospace, monospace;
+  --nx-font-mono: var(--nx-mono-stack);
+  --nx-on-accent: #04101c;
+  --nx-danger: #f87171;
+  --nx-warn: #fbbf24;
+  --nx-radius: 1;
+  --nx-font-scale: 1;
+  --nx-display-scale: 1;
+  --nx-display-tracking: -0.01em;
+  --nx-glow-strength: 9%;
+  --nx-base-size: 15px;
+  --nx-code-fg: #e6ecff;
+  color-scheme: dark;
+}
+
+/* Orbit (default) */
+:root,
+[data-theme="navy"] {
+  --nx-bg: #070b18;
+  --nx-surface: #0d1428;
+  --nx-surface-2: #131c36;
+  --nx-line: rgb(148 178 255 / 0.1);
+  --nx-fg: #e6ecff;
+  --nx-muted: #95a3c4;
+  --nx-subtle: #5d6a8a;
+  --nx-code-bg: #060a16;
+  --nx-theme-accent: #22d3ee;
+  --nx-theme-accent-2: #3b82f6;
+  --nx-font-body: "Inter Variable", "Segoe UI", system-ui, sans-serif;
+  --nx-font-display: "Inter Variable", "Segoe UI", system-ui, sans-serif;
+}
+
+/* ABYSS */
+[data-theme="abyss"] {
+  --nx-bg: #02040a;
+  --nx-surface: #070b15;
+  --nx-surface-2: #0d1220;
+  --nx-line: rgb(129 140 248 / 0.1);
+  --nx-fg: #e3e8f5;
+  --nx-muted: #8a95b0;
+  --nx-subtle: #4d5670;
+  --nx-code-bg: #020409;
+  --nx-theme-accent: #818cf8;
+  --nx-theme-accent-2: #3b82f6;
+  --nx-on-accent: #050816;
+  --nx-glow-strength: 7%;
+  --nx-font-body: "Outfit Variable", "Segoe UI", sans-serif;
+  --nx-font-display: "Outfit Variable", "Segoe UI", sans-serif;
+  --nx-display-tracking: 0.01em;
+}
+
+/* GRAPHITE: monochrome minimal */
+[data-theme="graphite"] {
+  --nx-bg: #0c0d0f;
+  --nx-surface: #141518;
+  --nx-surface-2: #1c1e22;
+  --nx-line: rgb(255 255 255 / 0.08);
+  --nx-fg: #ededf0;
+  --nx-muted: #a1a4ad;
+  --nx-subtle: #66696f;
+  --nx-code-bg: #08090a;
+  --nx-theme-accent: #f4f4f5;
+  --nx-theme-accent-2: #a1a1aa;
+  --nx-on-accent: #0c0d0f;
+  --nx-glow-strength: 4%;
+  --nx-radius: 0.7;
+  --nx-font-body: "IBM Plex Sans", "Segoe UI", sans-serif;
+  --nx-font-display: "IBM Plex Sans", "Segoe UI", sans-serif;
+}
+
+/* HACKER: green phosphor terminal */
+[data-theme="hacker"] {
+  --nx-bg: #010702;
+  --nx-surface: #03120a;
+  --nx-surface-2: #061d10;
+  --nx-line: rgb(34 255 102 / 0.14);
+  --nx-fg: #b9ffcf;
+  --nx-muted: #5fcf88;
+  --nx-subtle: #2f7449;
+  --nx-code-bg: #000502;
+  --nx-theme-accent: #22ff66;
+  --nx-theme-accent-2: #00d9a0;
+  --nx-on-accent: #001a08;
+  --nx-danger: #ff5f56;
+  --nx-glow-strength: 10%;
+  --nx-radius: 0.35;
+  --nx-font-scale: 0.95;
+  --nx-font-body: "JetBrains Mono Variable", Consolas, monospace;
+  --nx-font-display: "VT323", "JetBrains Mono Variable", monospace;
+  --nx-display-scale: 1.45;
+  --nx-display-tracking: 0.04em;
+}
+
+/* SAKURA: cute pastel (light) */
+[data-theme="sakura"] {
+  --nx-bg: #fff4f8;
+  --nx-surface: #ffffff;
+  --nx-surface-2: #ffe3ee;
+  --nx-line: rgb(236 72 153 / 0.16);
+  --nx-fg: #4a2541;
+  --nx-muted: #8f5a7d;
+  --nx-subtle: #c48cab;
+  --nx-code-bg: #2a1733;
+  --nx-theme-accent: #f0479a;
+  --nx-theme-accent-2: #a855f7;
+  --nx-on-accent: #ffffff;
+  --nx-danger: #e11d48;
+  --nx-warn: #b45309;
+  --nx-glow-strength: 16%;
+  --nx-radius: 1.6;
+  --nx-font-body: "Nunito Variable", "Segoe UI", sans-serif;
+  --nx-font-display: "Fredoka Variable", "Nunito Variable", sans-serif;
+  --nx-display-tracking: 0;
+  color-scheme: light;
+}
+
+/* SYNTHWAVE: 80s neon sunset */
+[data-theme="synthwave"] {
+  --nx-bg: #0e0320;
+  --nx-surface: #180832;
+  --nx-surface-2: #241046;
+  --nx-line: rgb(255 76 196 / 0.17);
+  --nx-fg: #fce8ff;
+  --nx-muted: #c79ade;
+  --nx-subtle: #7f5c9e;
+  --nx-code-bg: #08021a;
+  --nx-theme-accent: #ff3cac;
+  --nx-theme-accent-2: #2bd2ff;
+  --nx-on-accent: #13021f;
+  --nx-glow-strength: 14%;
+  --nx-radius: 0.8;
+  --nx-font-body: "Exo 2 Variable", "Segoe UI", sans-serif;
+  --nx-font-display: "Orbitron Variable", "Exo 2 Variable", sans-serif;
+  --nx-display-scale: 0.86;
+  --nx-display-tracking: 0.06em;
+}
+
+/* CYBERPUNK: yellow neon on black */
+[data-theme="cyberpunk"] {
+  --nx-bg: #09090b;
+  --nx-surface: #111114;
+  --nx-surface-2: #1a1a1f;
+  --nx-line: rgb(252 238 10 / 0.15);
+  --nx-fg: #f4f4ea;
+  --nx-muted: #aaa99a;
+  --nx-subtle: #66655a;
+  --nx-code-bg: #050506;
+  --nx-theme-accent: #fcee0a;
+  --nx-theme-accent-2: #00f0ff;
+  --nx-on-accent: #09090b;
+  --nx-danger: #ff2a6d;
+  --nx-glow-strength: 7%;
+  --nx-radius: 0.2;
+  --nx-font-body: "Chakra Petch", "Segoe UI", sans-serif;
+  --nx-font-display: "Chakra Petch", "Segoe UI", sans-serif;
+  --nx-display-tracking: 0.08em;
+}
+
+/* NOIR: candlelit mystery, gold and blood red */
+[data-theme="noir"] {
+  --nx-bg: #070505;
+  --nx-surface: #100b0b;
+  --nx-surface-2: #1a1212;
+  --nx-line: rgb(212 175 55 / 0.14);
+  --nx-fg: #f0e6d6;
+  --nx-muted: #b5a68c;
+  --nx-subtle: #6e624f;
+  --nx-code-bg: #050303;
+  --nx-theme-accent: #d4af37;
+  --nx-theme-accent-2: #9b1c31;
+  --nx-on-accent: #160e04;
+  --nx-danger: #e05561;
+  --nx-glow-strength: 8%;
+  --nx-radius: 0.5;
+  --nx-font-scale: 1.1;
+  --nx-font-body: "EB Garamond Variable", Georgia, serif;
+  --nx-font-display: "Cinzel Variable", Georgia, serif;
+  --nx-display-scale: 0.92;
+  --nx-display-tracking: 0.1em;
+}
+
+/* ARCADE: 8-bit pixels */
+[data-theme="arcade"] {
+  --nx-bg: #0a0a1f;
+  --nx-surface: #13133a;
+  --nx-surface-2: #1d1d52;
+  --nx-line: rgb(140 140 255 / 0.22);
+  --nx-fg: #f5f5ff;
+  --nx-muted: #a9a9e6;
+  --nx-subtle: #6a6aad;
+  --nx-code-bg: #05051a;
+  --nx-theme-accent: #ffd60a;
+  --nx-theme-accent-2: #ff3d7f;
+  --nx-on-accent: #0a0a1f;
+  --nx-glow-strength: 9%;
+  --nx-radius: 0;
+  --nx-font-scale: 1.05;
+  --nx-font-body: "Pixelify Sans Variable", "Segoe UI", sans-serif;
+  --nx-font-display: "Press Start 2P", "Pixelify Sans Variable", monospace;
+  --nx-font-mono: "Share Tech Mono", var(--nx-mono-stack);
+  --nx-display-scale: 0.6;
+  --nx-display-tracking: 0;
+}
+
+/* AURORA: northern lights */
+[data-theme="aurora"] {
+  --nx-bg: #040a13;
+  --nx-surface: #0a1523;
+  --nx-surface-2: #102034;
+  --nx-line: rgb(94 234 212 / 0.12);
+  --nx-fg: #e6fbff;
+  --nx-muted: #8fb9c6;
+  --nx-subtle: #537584;
+  --nx-code-bg: #030810;
+  --nx-theme-accent: #5eead4;
+  --nx-theme-accent-2: #a78bfa;
+  --nx-on-accent: #03141a;
+  --nx-glow-strength: 8%;
+  --nx-radius: 1.25;
+  --nx-font-body: "Sora Variable", "Segoe UI", sans-serif;
+  --nx-font-display: "Sora Variable", "Segoe UI", sans-serif;
+  --nx-display-tracking: -0.02em;
+}
+
+/* LOFI CAFE: warm and cozy */
+[data-theme="lofi"] {
+  --nx-bg: #19120e;
+  --nx-surface: #231914;
+  --nx-surface-2: #2e221b;
+  --nx-line: rgb(251 191 136 / 0.12);
+  --nx-fg: #f6e7d6;
+  --nx-muted: #c6a98e;
+  --nx-subtle: #84705d;
+  --nx-code-bg: #100b08;
+  --nx-theme-accent: #f4a261;
+  --nx-theme-accent-2: #e76f51;
+  --nx-on-accent: #1b120c;
+  --nx-glow-strength: 9%;
+  --nx-radius: 1.15;
+  --nx-font-body: "DM Sans Variable", "Segoe UI", sans-serif;
+  --nx-font-display: "DM Serif Display", Georgia, serif;
+  --nx-display-scale: 1.08;
+  --nx-display-tracking: 0;
+}
+
+/* PAPER: clean light reading mode */
+[data-theme="paper"] {
+  --nx-bg: #f6f2ea;
+  --nx-surface: #fffdf8;
+  --nx-surface-2: #ece5d9;
+  --nx-line: rgb(60 48 30 / 0.12);
+  --nx-fg: #29241d;
+  --nx-muted: #6a6052;
+  --nx-subtle: #a2967f;
+  --nx-code-bg: #1f1c18;
+  --nx-theme-accent: #d9480f;
+  --nx-theme-accent-2: #b8235a;
+  --nx-on-accent: #ffffff;
+  --nx-danger: #c92a2a;
+  --nx-warn: #a15c07;
+  --nx-glow-strength: 0%;
+  --nx-radius: 0.6;
+  --nx-font-scale: 1.08;
+  --nx-font-body: "Newsreader Variable", Georgia, serif;
+  --nx-font-display: "Newsreader Variable", Georgia, serif;
+  --nx-display-tracking: -0.02em;
+  color-scheme: light;
+}
+
+/* VAPOR: secret theme (unlocked with the Konami code) */
+[data-theme="vapor"] {
+  --nx-bg: #1a0b2e;
+  --nx-surface: #2a1248;
+  --nx-surface-2: #3a1a5e;
+  --nx-line: rgb(129 255 230 / 0.16);
+  --nx-fg: #fff0fb;
+  --nx-muted: #d6a8e6;
+  --nx-subtle: #9a72b3;
+  --nx-code-bg: #12061f;
+  --nx-theme-accent: #ff71ce;
+  --nx-theme-accent-2: #01cdfe;
+  --nx-on-accent: #1a0b2e;
+  --nx-glow-strength: 16%;
+  --nx-radius: 0.9;
+  --nx-font-body: "Outfit Variable", "Segoe UI", sans-serif;
+  --nx-font-display: "Orbitron Variable", sans-serif;
+  --nx-display-scale: 0.9;
+  --nx-display-tracking: 0.22em;
+}
+[data-theme="vapor"] .nx-backdrop {
+  background:
+    radial-gradient(60rem 30rem at 50% 110%, rgb(255 113 206 / 0.28), transparent 70%),
+    linear-gradient(180deg, #1a0b2e 0%, #2b0f45 60%, #3d1155 100%);
+}
+[data-theme="vapor"] .nx-highlight {
+  background: linear-gradient(90deg, #ff71ce, #fffb96, #01cdfe);
+  -webkit-background-clip: text;
+  background-clip: text;
+}
+
+/* ---------- Accent: "auto" uses the theme's own colors ---------- */
+:root,
+[data-accent="auto"] { --nx-accent: var(--nx-theme-accent); --nx-accent-2: var(--nx-theme-accent-2); }
+[data-accent="cyan"] { --nx-accent: #22d3ee; --nx-accent-2: #3b82f6; }
+[data-accent="blue"] { --nx-accent: #60a5fa; --nx-accent-2: #6366f1; }
+[data-accent="violet"] { --nx-accent: #a78bfa; --nx-accent-2: #d946ef; }
+[data-accent="emerald"] { --nx-accent: #4ade80; --nx-accent-2: #14b8a6; }
+[data-accent="amber"] { --nx-accent: #fbbf24; --nx-accent-2: #f97316; }
+[data-accent="rose"] { --nx-accent: #fb7185; --nx-accent-2: #e11d48; }
+
+:root { --nx-glow: color-mix(in srgb, var(--nx-accent) var(--nx-glow-strength), transparent); }
+
+/* ---------- Font family + size ---------- */
+:root { --nx-font: var(--nx-font-body); }
+[data-fontfamily="mono"] { --nx-font: var(--nx-mono-stack); }
+[data-font="sm"] { --nx-base-size: 14px; }
+[data-font="md"] { --nx-base-size: 15px; }
+[data-font="lg"] { --nx-base-size: 17px; }
+
+html {
+  font-size: calc(var(--nx-base-size) * var(--nx-font-scale));
+}
+
+/* Display font (logo, big titles, Markdown headings) */
+.nx-display {
+  font-family: var(--nx-font-display);
+  letter-spacing: var(--nx-display-tracking);
+}
+.nx-display-scale {
+  font-size: calc(var(--nx-display-scale) * 1em);
+}
+
+html,
+body,
+#root {
+  height: 100%;
+}
+
+body {
+  margin: 0;
+  background: var(--nx-bg);
+  color: var(--nx-fg);
+  font-family: var(--nx-font);
+  -webkit-font-smoothing: antialiased;
+}
+
+/* Subtle backdrop: a soft glow and a faint grid that fades out. */
+.nx-backdrop {
+  background:
+    radial-gradient(60rem 30rem at 50% -10%, var(--nx-glow), transparent 70%),
+    var(--nx-bg);
+}
+.nx-backdrop::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background-image:
+    linear-gradient(var(--nx-line) 1px, transparent 1px),
+    linear-gradient(90deg, var(--nx-line) 1px, transparent 1px);
+  background-size: 48px 48px;
+  mask-image: radial-gradient(ellipse at 50% 0%, black 0%, transparent 60%);
+  opacity: 0.35;
+}
+
+/* ------------------------------------------------------------------
+   THEME FLOURISHES: small details that give each theme its character
+   ------------------------------------------------------------------ */
+
+/* Hacker + Arcade: CRT scanlines */
+[data-theme="hacker"] .nx-backdrop::after,
+[data-theme="arcade"] .nx-backdrop::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  z-index: 2;
+  background: repeating-linear-gradient(to bottom, rgb(255 255 255 / 0.022) 0 1px, transparent 1px 3px);
+}
+/* Noir: dark vignette around the edges */
+[data-theme="noir"] .nx-backdrop::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  z-index: 2;
+  background: radial-gradient(ellipse at 50% 40%, transparent 45%, rgb(0 0 0 / 0.65) 100%);
+}
+/* Grid is too busy for some themes */
+[data-theme="sakura"] .nx-backdrop::before,
+[data-theme="paper"] .nx-backdrop::before,
+[data-theme="noir"] .nx-backdrop::before,
+[data-theme="lofi"] .nx-backdrop::before { opacity: 0; }
+[data-theme="sakura"] .nx-backdrop {
+  background:
+    radial-gradient(50rem 26rem at 15% -10%, rgb(255 182 213 / 0.55), transparent 70%),
+    radial-gradient(40rem 24rem at 95% 0%, rgb(216 180 254 / 0.45), transparent 70%),
+    var(--nx-bg);
+}
+
+/* Highlighted word in the welcome title */
+.nx-highlight {
+  background: linear-gradient(90deg, var(--nx-accent), var(--nx-accent-2));
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+[data-theme="hacker"] .nx-highlight {
+  background: none;
+  color: var(--nx-accent);
+  text-shadow: 0 0 12px color-mix(in srgb, var(--nx-accent) 70%, transparent);
+}
+[data-theme="hacker"] .nx-cursor::after {
+  content: "_";
+  margin-left: 0.1em;
+  color: var(--nx-accent);
+  animation: blink 1s steps(1) infinite;
+}
+[data-theme="synthwave"] .nx-highlight {
+  filter: drop-shadow(0 0 10px color-mix(in srgb, var(--nx-accent) 60%, transparent));
+}
+[data-theme="cyberpunk"] .nx-highlight {
+  background: none;
+  color: var(--nx-accent);
+  position: relative;
+  animation: glitch 3.5s infinite;
+}
+[data-theme="noir"] .nx-highlight {
+  animation: candle 4s ease-in-out infinite;
+}
+[data-theme="arcade"] .nx-highlight {
+  background: none;
+  color: var(--nx-accent);
+  animation: blink 1.1s steps(1) infinite;
+}
+[data-theme="sakura"] .nx-highlight::after {
+  content: " ♡";
+  -webkit-text-fill-color: var(--nx-accent);
+  font-size: 0.8em;
+}
+
+/* Logo wordmark glow per theme */
+[data-theme="hacker"] .nx-wordmark,
+[data-theme="synthwave"] .nx-wordmark {
+  text-shadow: 0 0 10px color-mix(in srgb, var(--nx-accent) 55%, transparent);
+}
+[data-theme="cyberpunk"] .nx-wordmark { text-transform: uppercase; }
+
+/* Arcade: chunky pixel shadows instead of soft ones */
+[data-theme="arcade"] .nx-glass,
+[data-theme="arcade"] [role="dialog"] {
+  box-shadow: 6px 6px 0 0 rgb(0 0 0 / 0.55) !important;
+  border-width: 2px;
+}
+/* Cyberpunk: notched corner on the composer */
+[data-theme="cyberpunk"] .nx-glass {
+  clip-path: polygon(0 0, calc(100% - 14px) 0, 100% 14px, 100% 100%, 14px 100%, 0 calc(100% - 14px));
+}
+
+@keyframes confetti-fall {
+  0% { transform: translate(0, 0) rotate(0deg); opacity: 1; }
+  100% { transform: translate(var(--drift), 105vh) rotate(var(--spin)); opacity: 0.9; }
+}
+/* /flip easter egg */
+.nx-flip {
+  animation: barrel-roll 1.1s cubic-bezier(.45,.05,.35,1);
+}
+@keyframes barrel-roll {
+  from { transform: rotate(0deg); }
+  to { transform: rotate(360deg); }
+}
+
+/* ------------------------------------------------------------------
+   HELPER CHARACTER ANIMATIONS (Mascot.tsx)
+   ------------------------------------------------------------------ */
+.nx-bob { animation: m-bob 3.2s ease-in-out infinite; }
+.nx-shadow { transform-box: fill-box; transform-origin: center; animation: m-shadow 3.2s ease-in-out infinite; }
+.nx-blink { transform-box: fill-box; transform-origin: center; animation: m-blink 4.6s infinite; }
+.nx-twinkle { transform-box: fill-box; transform-origin: center; animation: m-twinkle 1.6s ease-in-out infinite; }
+.nx-talk { transform-box: fill-box; transform-origin: center; animation: m-talk 0.28s ease-in-out infinite alternate; }
+.nx-antenna { animation: m-glow 2s ease-in-out infinite; }
+.nx-pulse { animation: m-glow 2.4s ease-in-out infinite; }
+.nx-steam { animation: m-steam 1.4s ease-in-out infinite; }
+.nx-dot { animation: m-dot 1.2s ease-in-out infinite; }
+.nx-dot-2 { animation-delay: 0.15s; }
+.nx-dot-3 { animation-delay: 0.3s; }
+.nx-flicker { transform-box: fill-box; transform-origin: 50% 100%; animation: m-flicker 0.9s ease-in-out infinite alternate; }
+.nx-spin-slow { animation: m-spin 24s linear infinite; }
+.nx-sway-l { transform-box: fill-box; transform-origin: 50% 0%; animation: m-sway 2.4s ease-in-out infinite alternate; }
+.nx-sway-r { transform-box: fill-box; transform-origin: 50% 0%; animation: m-sway 2.4s ease-in-out infinite alternate-reverse; }
+.nx-flap-l { transform-box: fill-box; transform-origin: 100% 100%; animation: m-flap 1.1s ease-in-out infinite alternate; }
+.nx-flap-r { transform-box: fill-box; transform-origin: 0% 100%; animation: m-flap 1.1s ease-in-out infinite alternate-reverse; }
+.nx-aura { transform-box: fill-box; transform-origin: center; animation: m-aura 3s ease-in-out infinite; }
+.nx-body { filter: drop-shadow(0 3px 3px rgb(0 0 0 / 0.28)); }
+.nx-look { animation: m-look 9s ease-in-out infinite; }
+.nx-hop { animation: m-hop 0.55s cubic-bezier(.3,1.6,.5,1) 1, m-bob 3.2s ease-in-out 0.55s infinite; }
+.nx-tear { animation: m-tear 1.6s ease-in infinite; }
+.nx-zzz { animation: m-steam 2.4s ease-in-out infinite; }
+.nx-pop { transform-box: fill-box; transform-origin: center; animation: m-pop 0.4s cubic-bezier(.3,1.8,.5,1) 1 both; }
+.nx-speed { animation: m-speed 0.5s linear infinite; }
+.nx-glitch-a { animation: m-glitch-a 2.2s steps(1) infinite; }
+.nx-glitch-b { animation: m-glitch-b 2.2s steps(1) infinite; }
+/* Entrance animations: each character arrives its own way */
+.nx-enter { transform-box: view-box; transform-origin: 50% 90%; }
+.nx-enter-pop { animation: e-pop 0.55s cubic-bezier(.3,1.6,.5,1) both; }
+.nx-enter-rise { animation: e-rise 0.7s cubic-bezier(.2,1.3,.4,1) both; }
+.nx-enter-fade { animation: e-fade 0.9s ease-out both; }
+.nx-enter-glitch { animation: e-glitch 0.6s steps(1) both; }
+.nx-enter-drop { animation: e-drop 0.6s cubic-bezier(.3,1.5,.5,1) both; }
+.nx-enter-spin { animation: e-spin 0.7s cubic-bezier(.2,1.2,.4,1) both; transform-origin: 50% 50%; }
+/* Small copies in old messages stay still to keep long chats light. */
+.nx-still .nx-bob, .nx-still .nx-shadow, .nx-still .nx-blink, .nx-still .nx-twinkle, .nx-still .nx-antenna,
+.nx-still .nx-pulse, .nx-still .nx-steam, .nx-still .nx-flicker, .nx-still .nx-spin-slow, .nx-still .nx-sway-l,
+.nx-still .nx-sway-r, .nx-still .nx-flap-l, .nx-still .nx-flap-r, .nx-still .nx-aura, .nx-still .nx-look,
+.nx-still .nx-speed, .nx-still .nx-glitch-a, .nx-still .nx-glitch-b { animation: none; }
+
+@keyframes m-bob { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-3px); } }
+@keyframes m-shadow { 0%, 100% { transform: scaleX(1); opacity: 0.18; } 50% { transform: scaleX(0.85); opacity: 0.1; } }
+@keyframes m-blink { 0%, 92%, 100% { transform: scaleY(1); } 95% { transform: scaleY(0.1); } }
+@keyframes m-twinkle { 0%, 100% { transform: scale(1); opacity: 1; } 50% { transform: scale(0.75); opacity: 0.7; } }
+@keyframes m-talk { from { transform: scaleY(0.35); } to { transform: scaleY(1.25); } }
+@keyframes m-glow { 0%, 100% { opacity: 1; } 50% { opacity: 0.45; } }
+@keyframes m-steam { 0% { transform: translateY(2px); opacity: 0; } 50% { opacity: 0.9; } 100% { transform: translateY(-4px); opacity: 0; } }
+@keyframes m-dot { 0%, 100% { opacity: 0.25; transform: translateY(0); } 50% { opacity: 1; transform: translateY(-2px); } }
+@keyframes m-flicker { from { transform: scale(1, 1); } to { transform: scale(0.97, 1.04); } }
+@keyframes m-spin { to { transform: rotate(360deg); } }
+@keyframes m-sway { from { transform: rotate(-7deg); } to { transform: rotate(7deg); } }
+@keyframes m-flap { from { transform: rotate(-10deg); } to { transform: rotate(8deg); } }
+@keyframes m-look { 0%, 40%, 100% { transform: translateX(0); } 45%, 55% { transform: translateX(-2.5px); } 60%, 70% { transform: translateX(2.5px); } 75% { transform: translateX(0); } }
+@keyframes m-hop { 0% { transform: translateY(0) scale(1, 1); } 25% { transform: translateY(2px) scale(1.08, 0.9); } 55% { transform: translateY(-14px) scale(0.95, 1.06); } 100% { transform: translateY(0) scale(1, 1); } }
+@keyframes m-tear { 0% { transform: translateY(0); opacity: 0; } 20% { opacity: 1; } 100% { transform: translateY(10px); opacity: 0; } }
+@keyframes m-pop { from { transform: scale(0); } to { transform: scale(1); } }
+@keyframes m-speed { from { transform: translateX(4px); opacity: 0.9; } to { transform: translateX(-6px); opacity: 0.2; } }
+@keyframes m-glitch-a { 0%, 70%, 100% { transform: translate(0, 0); } 72% { transform: translate(-3px, 1px); } 76% { transform: translate(2px, -1px); } 80% { transform: translate(0, 0); } }
+@keyframes m-glitch-b { 0%, 70%, 100% { transform: translate(0, 0); } 72% { transform: translate(3px, -1px); } 76% { transform: translate(-2px, 2px); } 80% { transform: translate(0, 0); } }
+@keyframes e-pop { 0% { transform: scale(0); } 100% { transform: scale(1); } }
+@keyframes e-rise { 0% { transform: translateY(40px) scale(0.4, 0.2); opacity: 0; } 100% { transform: none; opacity: 1; } }
+@keyframes e-fade { 0% { opacity: 0; transform: translateY(-8px); } 100% { opacity: 1; transform: none; } }
+@keyframes e-glitch { 0% { opacity: 0; } 15% { opacity: 1; transform: translateX(-6px) skewX(12deg); } 30% { opacity: 0.3; transform: translateX(5px); } 45% { opacity: 1; transform: skewX(-8deg); } 60% { transform: translateX(-2px); } 80%, 100% { opacity: 1; transform: none; } }
+@keyframes e-drop { 0% { transform: translateY(-60px); opacity: 0; } 60% { transform: translateY(0) scale(1.05, 0.92); opacity: 1; } 100% { transform: none; } }
+@keyframes e-spin { 0% { transform: rotate(-200deg) scale(0); } 100% { transform: rotate(0) scale(1); } }
+@keyframes m-aura { 0%, 100% { transform: scale(1); opacity: 0.9; } 50% { transform: scale(1.06); opacity: 0.6; } }
+
+@keyframes blink {
+  50% { opacity: 0; }
+}
+@keyframes glitch {
+  0%, 88%, 100% { text-shadow: none; transform: none; }
+  89% { text-shadow: -2px 0 #ff2a6d, 2px 0 #00f0ff; transform: translateX(1px); }
+  91% { text-shadow: 2px 0 #ff2a6d, -2px 0 #00f0ff; transform: translateX(-2px) skewX(-6deg); }
+  93% { text-shadow: -1px 0 #ff2a6d, 1px 0 #00f0ff; transform: none; }
+}
+@keyframes candle {
+  0%, 100% { filter: brightness(1) drop-shadow(0 0 6px rgb(212 175 55 / 0.35)); }
+  45% { filter: brightness(0.82) drop-shadow(0 0 3px rgb(212 175 55 / 0.2)); }
+  60% { filter: brightness(1.08) drop-shadow(0 0 9px rgb(212 175 55 / 0.45)); }
+}
+
+/* ------------------------------------------------------------------
+   ANIMATED BACKGROUNDS (CSS ones; canvas ones are in ThemeEffects.tsx)
+   ------------------------------------------------------------------ */
+.fx-layer {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  pointer-events: none;
+  z-index: 0;
+}
+
+/* Synthwave: striped sun + moving perspective grid */
+.fx-sun {
+  position: absolute;
+  left: 50%;
+  bottom: 20%;
+  width: min(40vw, 340px);
+  aspect-ratio: 1;
+  transform: translateX(-50%);
+  border-radius: 50%;
+  background: linear-gradient(#ffd319 10%, #ff2975 55%, #8c1eff 95%);
+  opacity: 0.11;
+  mask-image: linear-gradient(to bottom, #000 45%, transparent 45%, transparent 49%, #000 49%, #000 60%, transparent 60%, transparent 65%, #000 65%, #000 74%, transparent 74%, transparent 81%, #000 81%);
+}
+.fx-grid {
+  position: absolute;
+  left: -50%;
+  right: -50%;
+  bottom: 0;
+  height: 30%;
+  background-image:
+    linear-gradient(var(--nx-accent) 1px, transparent 1px),
+    linear-gradient(90deg, var(--nx-accent) 1px, transparent 1px);
+  background-size: 64px 64px;
+  transform: perspective(320px) rotateX(62deg);
+  transform-origin: bottom;
+  opacity: 0.2;
+  mask-image: linear-gradient(to top, #000 10%, transparent 95%);
+  animation: grid-move 2.4s linear infinite;
+}
+@keyframes grid-move {
+  to { background-position: 0 64px; }
+}
+
+/* Aurora: drifting colored lights */
+.fx-blob {
+  position: absolute;
+  width: 55vw;
+  height: 40vh;
+  border-radius: 50%;
+  filter: blur(80px);
+  opacity: 0.22;
+  animation: drift 22s ease-in-out infinite alternate;
+}
+@keyframes drift {
+  0% { transform: translate(0, 0) scale(1) rotate(0deg); }
+  50% { transform: translate(8vw, 6vh) scale(1.2) rotate(12deg); }
+  100% { transform: translate(-6vw, 2vh) scale(0.9) rotate(-8deg); }
+}
+
+/* Noir: fog + rising embers */
+.fx-fog {
+  position: absolute;
+  width: 80vw;
+  height: 60vh;
+  border-radius: 50%;
+  filter: blur(90px);
+  animation: drift 40s ease-in-out infinite alternate;
+}
+.fx-ember {
+  position: absolute;
+  bottom: -10px;
+  width: 3px;
+  height: 3px;
+  border-radius: 50%;
+  background: #f5c25b;
+  box-shadow: 0 0 6px 2px rgb(245 160 60 / 0.6);
+  opacity: 0;
+  animation: ember-rise linear infinite;
+}
+@keyframes ember-rise {
+  0% { transform: translate(0, 0); opacity: 0; }
+  10% { opacity: 0.8; }
+  70% { opacity: 0.4; }
+  100% { transform: translate(var(--sway, 30px), -105vh); opacity: 0; }
+}
+
+/* Sakura: falling petals */
+.fx-petal {
+  position: absolute;
+  top: -20px;
+  width: 13px;
+  height: 10px;
+  border-radius: 150% 0 150% 0;
+  background: linear-gradient(135deg, #ffc2dc, #ff8fbf);
+  opacity: 0.75;
+  animation: petal-fall linear infinite;
+}
+@keyframes petal-fall {
+  0% { transform: translate(0, 0) rotate(0deg); }
+  25% { transform: translate(var(--sway, 40px), 27vh) rotate(90deg); }
+  50% { transform: translate(0, 55vh) rotate(180deg); }
+  75% { transform: translate(var(--sway, 40px), 82vh) rotate(270deg); }
+  100% { transform: translate(0, 110vh) rotate(360deg); }
+}
+
+/* Cyberpunk: scanning beam */
+.fx-scan {
+  position: absolute;
+  left: 0;
+  right: 0;
+  height: 120px;
+  background: linear-gradient(to bottom, transparent, color-mix(in srgb, var(--nx-accent) 7%, transparent) 60%, color-mix(in srgb, var(--nx-accent) 22%, transparent) 62%, transparent 64%);
+  animation: scan 7s linear infinite;
+}
+@keyframes scan {
+  from { transform: translateY(-140px); }
+  to { transform: translateY(110vh); }
+}
+
+.nx-glass {
+  background: color-mix(in srgb, var(--nx-surface) 78%, transparent);
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+}
+
+.nx-gradient-text {
+  background: linear-gradient(90deg, var(--nx-accent), var(--nx-accent-2));
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+
+/* Scrollbars */
+* {
+  scrollbar-width: thin;
+  scrollbar-color: var(--nx-surface-2) transparent;
+}
+
+@layer base {
+  :focus-visible {
+    outline: 2px solid color-mix(in srgb, var(--nx-accent) 70%, transparent);
+    outline-offset: 2px;
+  }
+}
+
+@keyframes fade-up {
+  from { opacity: 0; transform: translateY(6px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+@keyframes fade-in {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+@keyframes pulse-dot {
+  0%, 80%, 100% { opacity: 0.25; transform: scale(0.85); }
+  40% { opacity: 1; transform: scale(1); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+  }
+}
+
+/* ------------------------------------------------------------------
+   Markdown content inside assistant messages
+   ------------------------------------------------------------------ */
+.nx-prose {
+  line-height: 1.7;
+  word-wrap: break-word;
+  overflow-wrap: anywhere;
+}
+.nx-prose > :first-child { margin-top: 0; }
+.nx-prose > :last-child { margin-bottom: 0; }
+.nx-prose p { margin: 0.75em 0; }
+.nx-prose h1, .nx-prose h2 {
+  font-family: var(--nx-font-display);
+  letter-spacing: var(--nx-display-tracking);
+}
+.nx-prose h1, .nx-prose h2, .nx-prose h3, .nx-prose h4 {
+  font-weight: 650;
+  line-height: 1.3;
+  margin: 1.4em 0 0.6em;
+  color: var(--nx-fg);
+}
+.nx-prose h1 { font-size: calc(1.45em * var(--nx-display-scale)); }
+.nx-prose h2 { font-size: calc(1.25em * var(--nx-display-scale)); }
+.nx-prose h3 { font-size: 1.1em; }
+.nx-prose ul, .nx-prose ol { margin: 0.75em 0; padding-left: 1.4em; }
+.nx-prose ul { list-style: disc; }
+.nx-prose ol { list-style: decimal; }
+.nx-prose li { margin: 0.3em 0; }
+.nx-prose li::marker { color: var(--nx-subtle); }
+.nx-prose a { color: var(--nx-accent); text-decoration: underline; text-underline-offset: 3px; }
+.nx-prose strong { color: var(--nx-fg); font-weight: 650; }
+.nx-prose blockquote {
+  margin: 1em 0;
+  padding: 0.25em 1em;
+  border-left: 3px solid color-mix(in srgb, var(--nx-accent) 50%, transparent);
+  color: var(--nx-muted);
+}
+.nx-prose hr { border: 0; border-top: 1px solid var(--nx-line); margin: 1.5em 0; }
+.nx-prose table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.92em;
+  display: block;
+  overflow-x: auto;
+  margin: 1em 0;
+}
+.nx-prose th, .nx-prose td {
+  border: 1px solid var(--nx-line);
+  padding: 0.5em 0.75em;
+  text-align: left;
+}
+.nx-prose th { background: var(--nx-surface-2); font-weight: 600; }
+.nx-prose :not(pre) > code {
+  font-family: var(--font-mono);
+  font-size: 0.88em;
+  padding: 0.15em 0.4em;
+  border-radius: 6px;
+  background: var(--nx-surface-2);
+  border: 1px solid var(--nx-line);
+  color: color-mix(in srgb, var(--nx-accent) 65%, var(--nx-fg));
+}
+.nx-prose pre code {
+  color: var(--nx-code-fg);
+  font-family: var(--font-mono);
+  font-size: 0.86em;
+  line-height: 1.6;
+}
+
+/* Syntax highlighting colors (highlight.js token classes) */
+.hljs-comment, .hljs-quote { color: #5f6f94; font-style: italic; }
+.hljs-keyword, .hljs-selector-tag, .hljs-literal, .hljs-type { color: #c792ea; }
+.hljs-string, .hljs-regexp, .hljs-addition, .hljs-attribute { color: #a5e3a0; }
+.hljs-number, .hljs-symbol, .hljs-bullet { color: #f6ad6b; }
+.hljs-title, .hljs-title.function_, .hljs-section { color: #67d4ff; }
+.hljs-built_in, .hljs-class .hljs-title, .hljs-title.class_ { color: #ffcb6b; }
+.hljs-variable, .hljs-template-variable, .hljs-params { color: #e6ecff; }
+.hljs-attr, .hljs-property, .hljs-name, .hljs-selector-class, .hljs-selector-id { color: #82aaff; }
+.hljs-meta, .hljs-tag { color: #89ddff; }
+.hljs-deletion { color: #f87171; }
+.hljs-emphasis { font-style: italic; }
+.hljs-strong { font-weight: bold; }
+
+/* Floating companion */
+.nx-companion { touch-action: none; }
+.nx-bubble-in { animation: bubble-in 0.25s cubic-bezier(.3,1.5,.5,1) both; transform-origin: bottom right; }
+@keyframes bubble-in { from { transform: scale(0.6); opacity: 0; } to { transform: scale(1); opacity: 1; } }
+/* Locked secret characters in the collection */
+.nx-silhouette { filter: brightness(0) opacity(0.45); }
+
+@media (prefers-reduced-motion: reduce) {
+  .nx-enter, .nx-hop, .nx-speed, .nx-glitch-a, .nx-glitch-b { animation: none !important; }
+}
+
+/* Color slider for characters */
+.nx-hue-slider {
+  appearance: none;
+  height: 8px;
+  border-radius: 999px;
+  background: linear-gradient(90deg, #f00, #ff0, #0f0, #0ff, #00f, #f0f, #f00);
+  cursor: pointer;
+}
+.nx-hue-slider::-webkit-slider-thumb {
+  appearance: none;
+  width: 16px;
+  height: 16px;
+  border-radius: 999px;
+  background: #fff;
+  border: 2px solid var(--nx-bg);
+  box-shadow: 0 1px 4px rgb(0 0 0 / 0.4);
+}
+.nx-hue-slider::-moz-range-thumb {
+  width: 14px;
+  height: 14px;
+  border-radius: 999px;
+  background: #fff;
+  border: 2px solid var(--nx-bg);
+}
+
+/* Legend friendship level: golden glow */
+.nx-legend { filter: drop-shadow(0 0 3px rgb(253 224 71 / 0.9)) drop-shadow(0 4px 6px rgb(0 0 0 / 0.25)); }
+
+/* Long chats stay fast: the browser skips drawing messages that are off screen */
+.nx-msg { content-visibility: auto; contain-intrinsic-size: auto 160px; }
+
+/* Seasonal snow */
+.fx-snow { position: absolute; inset: 0; overflow: hidden; pointer-events: none; }
+.fx-snow i { position: absolute; top: -10px; color: #fff; opacity: 0.8; animation: snow-fall linear infinite; text-shadow: 0 0 4px rgb(255 255 255 / 0.6); }
+@keyframes snow-fall { to { transform: translate3d(30px, 105vh, 0) rotate(360deg); } }
+
+/* New Year fireworks */
+.fx-firework { position: absolute; width: 6px; height: 6px; border-radius: 999px; pointer-events: none; animation: firework 1.6s ease-out infinite; }
+@keyframes firework {
+  0% { transform: scale(0.2); opacity: 1; box-shadow: 0 0 0 0 currentColor; }
+  70% { opacity: 1; }
+  100% { transform: scale(1); opacity: 0; box-shadow: 30px -20px 0 0 currentColor, -30px -20px 0 0 currentColor, 25px 25px 0 0 currentColor, -25px 25px 0 0 currentColor, 0 -35px 0 0 currentColor, 0 35px 0 0 currentColor, 38px 2px 0 0 currentColor, -38px 2px 0 0 currentColor; }
+}
+
+/* Print / Save as PDF: only the chat */
+@media print {
+  /* Ink-friendly colors for every theme (code blocks stay dark) */
+  :root, :root[data-theme] {
+    --nx-bg: #ffffff; --nx-surface: #ffffff; --nx-surface-2: #f1f1f1;
+    --nx-line: rgb(0 0 0 / 0.15); --nx-fg: #111111; --nx-muted: #444444; --nx-subtle: #777777;
+    color-scheme: light;
+  }
+  body { background: #fff !important; color: #111 !important; }
+  .nx-backdrop { background: #fff !important; }
+  .nx-backdrop::before, .nx-backdrop::after { display: none !important; }
+  .nx-no-print, aside, header button, form, [data-testid=companion], .fx-snow, .fx-firework { display: none !important; }
+  .nx-msg { content-visibility: visible; break-inside: avoid; }
+  main, main * { overflow: visible !important; max-height: none !important; height: auto !important; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .fx-snow, .fx-firework { display: none; }
+}
+
+/* Logo: the little moon glows softly */
+.nx-logo-moon { animation: logo-moon 3.2s ease-in-out infinite; transform-box: fill-box; transform-origin: center; }
+@keyframes logo-moon { 0%, 100% { opacity: 1; transform: scale(1); } 50% { opacity: 0.6; transform: scale(0.8); } }
+@media (prefers-reduced-motion: reduce) { .nx-logo-moon { animation: none; } }
