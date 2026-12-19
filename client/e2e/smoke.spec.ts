@@ -56,3 +56,32 @@ test("Indonesian app language", async ({ page }) => {
   await page.reload();
   await expect(page.getByRole("button", { name: "Chat baru" }).first()).toBeVisible();
 });
+
+test("cinematic 3D: on by default, a scene per theme, can be turned off", async ({ page }) => {
+  await fresh(page);
+  await page.evaluate(() => sessionStorage.removeItem("nx-cine-intro"));
+  await page.reload();
+  await expect(page.locator("html")).toHaveAttribute("data-cinematic", "on");
+  await expect(page.locator("canvas.nx-cine-canvas")).toHaveAttribute("data-scene", "space");
+  await expect(page.getByTestId("cinematic-intro")).toBeVisible();
+  await expect(page.getByTestId("cinematic-intro")).toHaveCount(0, { timeout: 6000 });
+  await send(page, "hello");
+  await expect(page.locator("main").getByText("mock", { exact: false }).first()).toBeVisible();
+
+  // Old saves that picked the "cinematic" message layout keep it on, as a switch.
+  await page.evaluate(() => {
+    const s = JSON.parse(localStorage.getItem("nexus.settings.v1") ?? "{}");
+    localStorage.setItem("nexus.settings.v1", JSON.stringify({ ...s, version: 3, layout: "cinematic", theme: "hacker" }));
+  });
+  await page.reload();
+  await expect(page.locator("html")).toHaveAttribute("data-layout", "bubbles");
+  await expect(page.locator("canvas.nx-cine-canvas")).toHaveAttribute("data-scene", "matrix");
+
+  await page.evaluate(() => {
+    const s = JSON.parse(localStorage.getItem("nexus.settings.v1") ?? "{}");
+    localStorage.setItem("nexus.settings.v1", JSON.stringify({ ...s, cinematic: false }));
+  });
+  await page.reload();
+  await expect(page.locator("html")).toHaveAttribute("data-cinematic", "off");
+  await expect(page.locator("canvas.nx-cine-canvas")).toHaveCount(0);
+});

@@ -926,3 +926,289 @@ body {
 .nx-logo-moon { animation: logo-moon 3.2s ease-in-out infinite; transform-box: fill-box; transform-origin: center; }
 @keyframes logo-moon { 0%, 100% { opacity: 1; transform: scale(1); } 50% { opacity: 0.6; transform: scale(0.8); } }
 @media (prefers-reduced-motion: reduce) { .nx-logo-moon { animation: none; } }
+
+/* ------------------------------------------------------------------
+   CINEMATIC 3D LAYOUT (Settings > Appearance > Message layout)
+   A moving space scene (CinematicScene.tsx) sits behind the app; the
+   sidebar and chat float over it as glass panels in 3D. --nx-mx and
+   --nx-my (-1..1) come from the scene's eased camera.
+   ------------------------------------------------------------------ */
+.nx-cine-canvas {
+  position: fixed;
+  inset: 0;
+  width: 100vw;
+  height: 100dvh;
+  z-index: 0;
+  pointer-events: none;
+}
+.nx-cine-grain {
+  position: fixed;
+  inset: -50%;
+  z-index: 70;
+  pointer-events: none;
+  opacity: 0.06;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+  animation: nx-grain 0.9s steps(6) infinite;
+}
+@keyframes nx-grain {
+  0% { transform: translate(0, 0); }
+  20% { transform: translate(-3%, 2%); }
+  40% { transform: translate(2%, -3%); }
+  60% { transform: translate(-2%, -1%); }
+  80% { transform: translate(3%, 3%); }
+  100% { transform: translate(0, 0); }
+}
+
+[data-cinematic="on"] .nx-app {
+  position: relative;
+  background: transparent;
+  perspective: 1800px;
+  perspective-origin: 50% 40%;
+}
+[data-cinematic="on"] .nx-sidebar,
+[data-cinematic="on"] .nx-chat-panel {
+  position: relative;
+  z-index: 1;
+}
+
+/* Floating cockpit panels (desktop and tablets). */
+@media (min-width: 768px) {
+  [data-cinematic="on"] .nx-app {
+    gap: 16px;
+    padding: 16px;
+  }
+  [data-cinematic="on"] .nx-sidebar {
+    border-radius: 22px;
+    overflow: hidden;
+    transform-origin: right center;
+    transform: rotateY(calc(5deg - var(--nx-mx, 0) * 2deg)) rotateX(calc(var(--nx-my, 0) * 1.2deg));
+    box-shadow:
+      0 40px 90px -30px rgb(0 0 0 / 0.85),
+      0 0 0 1px color-mix(in srgb, var(--nx-accent) 22%, transparent),
+      0 0 40px -10px color-mix(in srgb, var(--nx-accent) 35%, transparent);
+    animation: nx-cine-dock-left 1.1s cubic-bezier(0.16, 1, 0.3, 1) backwards;
+  }
+  [data-cinematic="on"] .nx-sidebar > div {
+    border-right: 0;
+    background: color-mix(in srgb, var(--nx-surface) 48%, transparent);
+    backdrop-filter: blur(12px) saturate(1.3);
+  }
+  [data-cinematic="on"] .nx-chat-panel {
+    border-radius: 24px;
+    box-shadow:
+      0 50px 120px -40px rgb(0 0 0 / 0.9),
+      0 0 0 1px color-mix(in srgb, var(--nx-accent) 18%, transparent),
+      inset 0 1px 0 rgb(255 255 255 / 0.06);
+    animation: nx-cine-dock-right 1.2s cubic-bezier(0.16, 1, 0.3, 1) backwards;
+  }
+}
+@keyframes nx-cine-dock-left {
+  from { opacity: 0; transform: translateZ(-260px) rotateY(28deg) translateX(-40px); }
+}
+@keyframes nx-cine-dock-right {
+  from { opacity: 0; transform: translateZ(-200px) translateY(30px); }
+}
+
+/* Glass chat panel. The glass is a pseudo-element so fixed-position
+   children (like the floating companion) still place against the window. */
+[data-cinematic="on"] .nx-chat-panel {
+  isolation: isolate;
+  background: transparent;
+}
+[data-cinematic="on"] .nx-chat-panel::before {
+  z-index: -1;
+  opacity: 1;
+  mask-image: none;
+  background:
+    radial-gradient(50rem 22rem at 50% -8%, color-mix(in srgb, var(--nx-accent) 14%, transparent), transparent 70%),
+    linear-gradient(180deg, color-mix(in srgb, var(--nx-bg) 30%, transparent), color-mix(in srgb, var(--nx-bg) 52%, transparent));
+  backdrop-filter: blur(5px) saturate(1.3);
+}
+[data-cinematic="on"] .nx-chat-panel > header {
+  border-bottom-color: transparent;
+  box-shadow: 0 1px 0 color-mix(in srgb, var(--nx-accent) 30%, transparent);
+}
+
+/* Headings float over the scene: a soft shadow keeps them readable. */
+[data-cinematic="on"] .nx-chat-panel h1,
+[data-cinematic="on"] .nx-chat-panel h2,
+[data-cinematic="on"] .nx-chat-panel .nx-display {
+  text-shadow: 0 2px 18px color-mix(in srgb, var(--nx-bg) 85%, transparent);
+}
+
+/* Messages arrive from the depth of the scene. */
+[data-cinematic="on"] .nx-msg {
+  animation: nx-cine-msg 0.7s cubic-bezier(0.16, 1, 0.3, 1) backwards;
+  transform-origin: 50% 100%;
+}
+@keyframes nx-cine-msg {
+  from { opacity: 0; transform: perspective(900px) translateZ(-160px) rotateX(14deg) translateY(18px); filter: blur(6px); }
+  to { opacity: 1; transform: none; filter: none; }
+}
+
+/* Opening shot: letterbox bars and a title card. */
+.nx-cine-intro {
+  position: fixed;
+  inset: 0;
+  z-index: 80;
+  pointer-events: none;
+}
+.nx-cine-intro::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(ellipse at center, rgb(0 0 0 / 0.9), rgb(0 0 0 / 0.6));
+  animation: nx-cine-scrim 3.4s ease-in-out both;
+}
+@keyframes nx-cine-scrim {
+  0%, 70% { opacity: 1; }
+  100% { opacity: 0; }
+}
+.nx-cine-bar {
+  position: absolute;
+  left: 0;
+  right: 0;
+  height: 13vh;
+  background: #000;
+}
+.nx-cine-bar-top { top: 0; animation: nx-cine-bar-top 3.4s cubic-bezier(0.7, 0, 0.2, 1) both; }
+.nx-cine-bar-bottom { bottom: 0; animation: nx-cine-bar-bottom 3.4s cubic-bezier(0.7, 0, 0.2, 1) both; }
+@keyframes nx-cine-bar-top {
+  0% { transform: translateY(0); height: 50vh; }
+  22%, 76% { transform: translateY(0); height: 13vh; }
+  100% { transform: translateY(-100%); height: 13vh; }
+}
+@keyframes nx-cine-bar-bottom {
+  0% { transform: translateY(0); height: 50vh; }
+  22%, 76% { transform: translateY(0); height: 13vh; }
+  100% { transform: translateY(100%); height: 13vh; }
+}
+.nx-cine-title {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  text-align: center;
+}
+.nx-cine-title span {
+  display: block;
+  font-family: var(--nx-font-display);
+  font-size: clamp(2.2rem, 7vw, 5.2rem);
+  font-weight: 700;
+  line-height: 1;
+  color: #fff;
+  text-shadow: 0 0 30px var(--nx-accent), 0 0 90px color-mix(in srgb, var(--nx-accent) 60%, transparent);
+  animation: nx-cine-title 3.4s ease-out both;
+}
+.nx-cine-kicker,
+.nx-cine-sub {
+  font-family: var(--nx-font-mono);
+  font-size: 0.72rem;
+  letter-spacing: 0.5em;
+  text-transform: uppercase;
+  color: rgb(255 255 255 / 0.65);
+}
+.nx-cine-kicker { margin-bottom: 1.1rem; animation: nx-cine-line 3.4s ease-out both; }
+.nx-cine-sub { margin-top: 1.2rem; color: color-mix(in srgb, var(--nx-accent) 80%, white); animation: nx-cine-line 3.4s 0.35s ease-out both; }
+@keyframes nx-cine-title {
+  0% { opacity: 0; letter-spacing: 0.05em; transform: scale(1.3); filter: blur(14px); }
+  28% { opacity: 1; filter: blur(0); }
+  74% { opacity: 1; letter-spacing: 0.42em; transform: scale(1); }
+  100% { opacity: 0; letter-spacing: 0.6em; transform: scale(0.96); filter: blur(4px); }
+}
+@keyframes nx-cine-line {
+  0%, 10% { opacity: 0; transform: translateY(6px); }
+  30%, 72% { opacity: 1; transform: none; }
+  100% { opacity: 0; }
+}
+
+/* A fade through black over the scene whenever the theme changes. */
+.nx-cine-cut {
+  position: fixed;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+  background: #000;
+  animation: nx-cine-cut 1.1s ease-out both;
+}
+@keyframes nx-cine-cut {
+  from { opacity: 1; }
+  to { opacity: 0; }
+}
+
+/* Cards that lean toward the mouse in 3D, with a moving glare. */
+[data-cinematic="on"] .nx-tilt {
+  position: relative;
+  animation-fill-mode: backwards;
+  transform: perspective(700px) rotateX(var(--tilt-y, 0deg)) rotateY(var(--tilt-x, 0deg)) translateZ(0);
+  transition: transform 0.25s ease-out, border-color 0.2s, background-color 0.2s;
+  transform-style: preserve-3d;
+}
+[data-cinematic="on"] .nx-tilt:hover {
+  transform: perspective(700px) rotateX(var(--tilt-y, 0deg)) rotateY(var(--tilt-x, 0deg)) translateZ(14px);
+  transition: transform 0.08s linear, border-color 0.2s, background-color 0.2s;
+  box-shadow: 0 24px 50px -24px rgb(0 0 0 / 0.7), 0 0 30px -12px var(--nx-accent);
+}
+[data-cinematic="on"] .nx-tilt::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 0.2s;
+  background: radial-gradient(circle at var(--glare-x, 50%) var(--glare-y, 50%), rgb(255 255 255 / 0.16), transparent 55%);
+}
+[data-cinematic="on"] .nx-tilt:hover::after { opacity: 1; }
+
+/* A slow holographic sheen across the chat header. */
+[data-cinematic="on"] .nx-chat-panel > header {
+  background-image: linear-gradient(100deg, transparent 30%, color-mix(in srgb, var(--nx-accent) 14%, transparent) 50%, transparent 70%);
+  background-size: 300% 100%;
+  animation: nx-cine-sheen 9s ease-in-out infinite;
+}
+@keyframes nx-cine-sheen {
+  0%, 60% { background-position: 120% 0; }
+  100% { background-position: -120% 0; }
+}
+
+/* Lite mode, switched on automatically on slower computers: no live blur
+   (it re-blurs the moving scene every frame) and a still grain. */
+[data-cine-lite="on"] .nx-cine-grain { animation: none; }
+[data-cinematic="on"][data-cine-lite="on"] .nx-chat-panel::before {
+  backdrop-filter: none;
+  background:
+    radial-gradient(50rem 22rem at 50% -8%, color-mix(in srgb, var(--nx-accent) 14%, transparent), transparent 70%),
+    linear-gradient(180deg, color-mix(in srgb, var(--nx-bg) 42%, transparent), color-mix(in srgb, var(--nx-bg) 62%, transparent));
+}
+@media (min-width: 768px) {
+  [data-cinematic="on"][data-cine-lite="on"] .nx-sidebar > div {
+    backdrop-filter: none;
+    background: color-mix(in srgb, var(--nx-surface) 72%, transparent);
+  }
+}
+
+/* Light themes (Sakura, Paper): gentler grain and shadows. */
+[data-cinematic="on"][data-theme="sakura"] .nx-cine-grain,
+[data-cinematic="on"][data-theme="paper"] .nx-cine-grain { opacity: 0.035; }
+@media (min-width: 768px) {
+  [data-cinematic="on"][data-theme="sakura"] .nx-chat-panel,
+  [data-cinematic="on"][data-theme="paper"] .nx-chat-panel,
+  [data-cinematic="on"][data-theme="sakura"] .nx-sidebar,
+  [data-cinematic="on"][data-theme="paper"] .nx-sidebar {
+    box-shadow: 0 40px 90px -40px rgb(60 30 40 / 0.45), 0 0 0 1px color-mix(in srgb, var(--nx-accent) 25%, transparent);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .nx-cine-grain,
+  .nx-cine-cut,
+  [data-cinematic="on"] .nx-chat-panel > header { animation: none; }
+  .nx-cine-cut { opacity: 0; }
+  [data-cinematic="on"] .nx-tilt,
+  [data-cinematic="on"] .nx-tilt:hover { transform: none; }
+  [data-cinematic="on"] .nx-sidebar,
+  [data-cinematic="on"] .nx-chat-panel,
+  [data-cinematic="on"] .nx-msg { animation: none; }
+  [data-cinematic="on"] .nx-sidebar { transform: rotateY(4deg); }
+}

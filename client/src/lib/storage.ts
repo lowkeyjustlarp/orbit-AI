@@ -20,7 +20,7 @@ const KEYS = {
   streak: "nexus.streak.v1",
 } as const;
 
-const SETTINGS_VERSION = 3;
+const SETTINGS_VERSION = 4;
 
 export const DEFAULT_PERSONA: Persona = { id: "default", name: "My assistant", emoji: "🤖", instructions: "" };
 
@@ -33,6 +33,7 @@ export const DEFAULT_SETTINGS: Settings = {
   fontFamily: "theme",
   layout: "bubbles",
   effects: true,
+  cinematic: true,
   avatar: "character",
   immersive: true,
   looks: {},
@@ -122,9 +123,16 @@ export const storage = {
       saved.personas = [{ ...DEFAULT_PERSONA, instructions: old }];
       saved.activePersonaId = DEFAULT_PERSONA.id;
     }
+    if (saved.layout === "cinematic") {
+      // Cinematic used to be a message layout; it is now its own switch.
+      saved.layout = "bubbles";
+      saved.cinematic = true;
+    }
     saved.version = SETTINGS_VERSION;
     const merged = { ...DEFAULT_SETTINGS, ...saved } as Settings;
     if (!THEME_IDS.includes(merged.theme)) merged.theme = "navy";
+    if (merged.layout !== "flat") merged.layout = "bubbles";
+    if (typeof merged.cinematic !== "boolean") merged.cinematic = true;
     if (!Array.isArray(merged.personas) || merged.personas.length === 0) merged.personas = [DEFAULT_PERSONA];
     if (!Array.isArray(merged.memory)) merged.memory = [];
     if (!Array.isArray(merged.prompts)) merged.prompts = [];

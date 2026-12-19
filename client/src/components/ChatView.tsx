@@ -219,7 +219,7 @@ export function ChatView(props: Props) {
 
   return (
     <main
-      className="nx-backdrop relative flex h-full min-w-0 flex-1 flex-col overflow-hidden"
+      className="nx-backdrop nx-chat-panel relative flex h-full min-w-0 flex-1 flex-col overflow-hidden"
       onDragEnter={(e) => {
         if (!e.dataTransfer.types.includes("Files")) return;
         dragDepth.current++;
@@ -240,7 +240,7 @@ export function ChatView(props: Props) {
         if (files.length) composerRef.current?.addFiles(files);
       }}
     >
-      <ThemeEffects effect={themeInfo.effect} enabled={settings.effects} colorKey={`${settings.theme}-${settings.accent}`} />
+      <ThemeEffects effect={themeInfo.effect} enabled={settings.effects && !settings.cinematic} colorKey={`${settings.theme}-${settings.accent}`} />
       {settings.effects && <SeasonEffects season={props.season} />}
 
       {dragging && (

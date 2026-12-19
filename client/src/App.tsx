@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
+import { CinematicScene } from "./components/CinematicScene";
 import { Columns2, KeyRound, Download, FileDown, Gamepad2, Globe, ImagePlus, Map as MapIcon, Medal, Mic, Keyboard, Palette, PanelLeft, Settings as SettingsIcon, Smile, Sparkles, SquarePen, Users, Volume2, Wand2 } from "lucide-react";
 import type { Message, ModeId, PersonalityId, ServerConfig, Settings, StyleId, ThemeId } from "./types";
 import { fetchHealth, fetchServerConfig } from "./lib/api";
@@ -51,6 +52,8 @@ export default function App() {
     root.dataset.accent = settings.accent;
     root.dataset.font = settings.fontSize;
     root.dataset.fontfamily = settings.fontFamily;
+    root.dataset.layout = settings.layout;
+    root.dataset.cinematic = settings.cinematic ? "on" : "off";
     // Match the browser/PWA title bar to the theme.
     document.querySelector('meta[name="theme-color"]')?.setAttribute("content", getTheme(settings.theme).swatch.bg);
   }, [settings]);
@@ -634,8 +637,9 @@ export default function App() {
   const clearEgg = useCallback(() => setEgg(null), []);
 
   return (
-    <div className="flex h-dvh overflow-hidden bg-bg text-fg">
+    <div className="nx-app flex h-dvh overflow-hidden bg-bg text-fg">
       <MascotDefs />
+      {settings.cinematic && <CinematicScene theme={settings.theme} colorKey={`${settings.theme}-${settings.accent}`} />}
       <Sidebar
         conversations={store.conversations}
         folders={store.folders}

@@ -1,4 +1,5 @@
 import { useEffect, useLayoutEffect, useMemo, useRef, useState, type KeyboardEvent, type ReactNode, type RefObject } from "react";
+import { createPortal } from "react-dom";
 import {
   Check,
   ChevronRight,
@@ -133,7 +134,8 @@ function Dropdown({ items, onClose, anchorRef }: { items: (MenuItem | "divider" 
     };
   }, [onClose, anchorRef]);
 
-  return (
+  // Rendered on <body> so a tilted (3D) sidebar cannot shift or clip it.
+  return createPortal(
     <div
       ref={ref}
       role="menu"
@@ -167,7 +169,8 @@ function Dropdown({ items, onClose, anchorRef }: { items: (MenuItem | "divider" 
           </button>
         ),
       )}
-    </div>
+    </div>,
+    document.body,
   );
 }
 
@@ -673,7 +676,7 @@ export function Sidebar(props: Props) {
   return (
     <>
       {/* Desktop */}
-      <aside className="hidden h-full shrink-0 md:block">{collapsed ? rail : panel}</aside>
+      <aside className="nx-sidebar hidden h-full shrink-0 md:block">{collapsed ? rail : panel}</aside>
 
       {/* Mobile drawer */}
       <div className={cn("fixed inset-0 z-40 md:hidden", mobileOpen ? "" : "pointer-events-none")}>

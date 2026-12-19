@@ -182,7 +182,7 @@ export function WelcomeScreen({ mode, theme, personality, avatar, immersive, onP
             type="button"
             onClick={() => onPick(s.prompt)}
             style={{ animationDelay: `${i * 50}ms` }}
-            className="group animate-fade-up rounded-xl border border-line bg-surface/60 p-4 text-left transition-all hover:-translate-y-0.5 hover:border-accent/30 hover:bg-surface"
+            className="nx-tilt group animate-fade-up rounded-xl border border-line bg-surface/60 p-4 text-left transition-all hover:-translate-y-0.5 hover:border-accent/30 hover:bg-surface"
           >
             <div className="flex items-center justify-between">
               <span className="text-sm font-medium text-fg">{s.title}</span>

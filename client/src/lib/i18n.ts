@@ -126,6 +126,7 @@ const ID: Record<string, string> = {
   "Accent color": "Warna aksen",
   "AI avatar": "Avatar AI",
   "Message layout": "Tata letak pesan",
+  "Cinematic 3D": "Sinematik 3D",
   "Font": "Font",
   "Text size": "Ukuran teks",
   "Animated background": "Latar animasi",

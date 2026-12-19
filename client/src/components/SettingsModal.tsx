@@ -412,6 +412,12 @@ export function SettingsModal({ open, onClose, settings, onChange, serverConfig,
 
                 <div className="space-y-4 rounded-xl border border-line bg-bg/30 p-4">
                   <ToggleRow
+                    title={tr("Cinematic 3D")}
+                    hint="Every theme gets its own moving 3D scene, floating glass panels and a movie-style intro. Turn off on slow computers. Becomes still if your system asks for reduced motion."
+                    checked={settings.cinematic}
+                    onChange={(cinematic) => onChange({ cinematic })}
+                  />
+                  <ToggleRow
                     title={tr("Animated background")}
                     hint={`This theme: ${EFFECT_LABELS[currentTheme.effect]}. Turns off automatically if your system asks for reduced motion.`}
                     checked={settings.effects}

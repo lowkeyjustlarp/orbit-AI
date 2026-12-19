@@ -211,6 +211,8 @@ export interface Settings {
   layout: LayoutId;
   /** Animated theme backgrounds (matrix rain, petals, embers...). */
   effects: boolean;
+  /** Cinematic 3D: each theme's own moving 3D scene behind floating glass panels. */
+  cinematic: boolean;
   /** Orbi the mascot character, or the theme's icon */
   avatar: AvatarStyle;
   /** Chat as if talking directly to the helper character */
