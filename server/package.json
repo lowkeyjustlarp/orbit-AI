@@ -11,7 +11,7 @@
     "users": "tsx src/cli/users.ts"
   },
   "dependencies": {
-    "@google/genai": "^3.9.0",
+    "@google/genai": "^3.11.0",
     "cors": "^2.8.6",
     "express": "^5.3.0",
     "express-rate-limit": "^8.7.5",
